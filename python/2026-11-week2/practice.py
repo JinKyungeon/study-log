@@ -79,3 +79,103 @@ inventory["milk"] = inventory["milk"] + inventory["grape"]         # 5 + 7
 print(inventory)                                                   # {'apple': 6, 'banana': 0, 'milk': 12, 'grape': 7}
 # 예측 {"apple": 6, ...} ← 값·순서 맞음. 출력은 작은따옴표 (문제 1에 이어 두 번째)
 # print(inventory["Apple"])                                        # KeyError: 'Apple' ← 대소문자 다르면 다른 키
+
+# ===== 2일차 (2026-12-04) =====
+
+# %% 2일차 복습: 주문 처리 — 재고 빼고 품절 표시 (안 보고, 키 자리·상품별 if 질문 후 정답)
+inventory = {"apple": 3, "banana": 8, "milk": 5}
+
+item_name = input("상품 이름: ")                  # 처음엔 "상품 이름:" 끝 공백 없음 → 상품 이름:apple 처럼 붙음
+order_quantity = int(input("주문 수량: "))        # 상품 이름은 글자라 int() 없음, 수량은 int()
+
+# inventory[item_name] = inventory[item_name] - inventory[order_quantity]
+#   ← inventory[3] = "3"이라는 키를 찾음 → KeyError: 3. [ ] 안에는 키만, 계산할 값은 밖에서
+inventory[item_name] = inventory[item_name] - order_quantity
+
+# 처음엔 apple·banana·milk마다 if/else 3개 → 주문 안 한 상품까지 모두 출력, 상품 100개면 100개
+# item_name 하나로 주문한 상품만 바로 찾기 → if/else 하나 (딕셔너리 = 이름표로 바로 찾아감)
+if inventory[item_name] == 0:
+    print(item_name, "품절")
+else:
+    print(item_name, "남은 재고", inventory[item_name])   # 문제 형식엔 콜론 없음 (처음엔 "남은 재고:")
+
+print(inventory)
+# apple 3  → apple 품절 / {'apple': 0, 'banana': 8, 'milk': 5}
+# banana 2 → banana 남은 재고 6 / {'apple': 3, 'banana': 6, 'milk': 5}
+# Apple 1  → KeyError: 'Apple' ← 빼는 줄(처음 꺼내는 곳)에서 바로 멈춤
+
+# %% 2일차 타이핑: 딕셔너리를 for로 돌기 — 키가 하나씩 + 합계·필터링 (안 보고 한 번에 정답, 예측도 정답)
+inventory = {"apple": 0, "banana": 8, "milk": 0, "bread": 4}
+total_stock = 0
+sold_out_items = []
+for item_name in inventory:                          # 딕셔너리를 돌면 "키"가 하나씩
+    print(item_name, inventory[item_name])           # 값은 키로 꺼냄
+    total_stock = total_stock + inventory[item_name]     # 합계 패턴 (if 밖 = 전부)
+    if inventory[item_name] == 0:
+        sold_out_items.append(item_name)             # 필터링 — 숫자 말고 "이름"을 담음
+
+print("총 재고:", total_stock, "품절 상품:", sold_out_items)
+# 예측 = 실제:
+# apple 0 / banana 8 / milk 0 / bread 4
+# 총 재고: 12 품절 상품: ['apple', 'milk']   ← 리스트 출력 작은따옴표 정답! (예측엔 'mlik' 오타만)
+
+# %% 2일차 문제 1: 요일별 접속자 예측 — for 안/뒤 출력 순서, len(딕셔너리) (표 없이 한 번에 정답)
+daily_users = {"mon": 120, "tue": 85, "wed": 150, "thu": 95}
+busy_days = []
+total_users = 0
+
+for day in daily_users:
+    user_count = daily_users[day]                    # 값을 한 번 담아 두면 아래가 짧아짐
+    total_users = total_users + user_count
+    if user_count >= 100:
+        busy_days.append(day)                        # if 쪽은 담기만 (출력 없음)
+    else:
+        print(day, "한산", user_count)
+
+print(busy_days)
+print(total_users / len(daily_users))                # len(딕셔너리) = 키 개수 4
+# tue 한산 85 / thu 한산 95 / ['mon', 'wed'] / 112.5
+
+# %% 2일차 문제 2: 성적 처리 — 딕셔너리 for + elif + 필터링 + 평균 (로직 한 번에, 출력 이름표 질문 후)
+scores = {"minsu": 78, "jiyoung": 92, "hajun": 55, "seoyeon": 64, "doyun": 88}
+retest_students = []
+total_score = 0
+
+for student_name in scores:
+    score = scores[student_name]                     # 처음엔 scores[student_name]을 4번 → 한 번 담기
+    if score >= 80:                                  # 큰 기준부터 (>= 60 먼저면 92도 보통)
+        print(student_name, "점수", score, "우수")    # 처음엔 점수 없이 "minsu 보통" (문제에 예시 줄이 없었음)
+    elif score >= 60:
+        print(student_name, "점수", score, "보통")
+    else:
+        print(student_name, "점수", score, "재시험")
+        retest_students.append(student_name)         # else 안 = 재시험만
+    total_score = total_score + score                # if 밖 = 모두
+
+print("재시험:", retest_students)                     # 처음엔 이름표 없이 ['hajun']
+print("평균:", total_score / len(scores))            # 처음엔 이름표 없이 75.4
+# minsu 점수 78 보통 / jiyoung 점수 92 우수 / hajun 점수 55 재시험 / seoyeon 점수 64 보통 / doyun 점수 88 우수
+# 재시험: ['hajun'] / 평균: 75.4   (377 / 5)
+
+# %% 2일차 문제 3: 장바구니 결제 — 딕셔너리 두 개, 같은 키로 꺼내기 (한 번에 정답, 이름만 다듬기)
+prices = {"apple": 1500, "milk": 2800, "bread": 4500, "egg": 6000}
+cart = {"apple": 4, "bread": 2, "egg": 1}
+total_amount = 0
+for item_name in cart:                               # cart의 키로
+    quantity = cart[item_name]
+    price = prices[item_name]                        # 같은 키로 prices에서도 꺼냄 (milk는 cart에 없어서 안 나옴)
+    item_amount = price * quantity
+    # 처음: item_amount = prices[item_name] (가격을 담음), amount = quantity * item_amount
+    #   ← 이름이 담긴 값과 어긋남. 가격은 price, 상품별 금액이 item_amount
+    print(item_name, quantity, item_amount)
+    total_amount = total_amount + item_amount
+
+if total_amount >= 30000:                            # 블록 안에서는 값만 (10월 주문 결제 구조)
+    payment_amount = total_amount
+else:
+    payment_amount = total_amount + 3000
+
+print("총액:", total_amount)
+print("결제 금액:", payment_amount)
+# egg 1 → apple 4 6000 / bread 2 9000 / egg 1 6000 / 총액: 21000 / 결제 금액: 24000
+# egg 3 → egg 3 18000 / 총액: 33000 / 결제 금액: 33000 (예측 정답. 처음 문장 "30000원이 넘지 않아서"는 "넘어서"의 말실수)
