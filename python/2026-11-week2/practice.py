@@ -269,3 +269,66 @@ print("총액:", total_amount)
 # 예측 = 실제: pen 3 3600 / notebook 2 7000 / file 4 10000 / 총액: 20600
 # calculate_item_amount(1200) → TypeError: calculate_item_amount() missing 1 required positional argument: 'quantity'
 #   (보너스, 예측 안 적음) 매개변수 두 개면 부를 때도 두 개. 에러가 빠진 이름까지 알려 줌
+
+# ===== 4일차 (2026-12-06) — 2주차 마무리 =====
+
+# %% 4일차 복습: 미세먼지 등급 함수 + 딕셔너리 for (안 보고, = / append / return 질문 후 정답)
+pm10_by_city = {"seoul": 45, "busan": 82, "daegu": 120, "incheon": 28}
+bad_air_cities = []                           # 필터링 시작값 (처음엔 없음)
+
+def get_air_grade(pm10):
+    if pm10 >= 81:
+        air_grade = "나쁨"                     # 처음엔 등급을 pm10에 다시 담음 → 숫자였다 글자로 바뀌어 헷갈림
+    elif pm10 >= 31:                          # 처음엔 30 (조건은 31 이상)
+        air_grade = "보통"
+    else:
+        air_grade = "좋음"                     # 처음엔 "나쁨" 복사 → incheon 28이 나쁨
+    return air_grade                          # return 뒤 = 부른 쪽에 돌려줄 "최종 결과"가 담긴 것
+    # 처음엔 return 만 → None 돌려줌 → seoul 45 None ...
+
+for city_name in pm10_by_city:                # 키 = 도시 이름 (어제 실수 포인트, 이번엔 정확)
+    air_grade = get_air_grade(pm10_by_city[city_name])   # 한 번 담아서 출력·검사에 같이 씀
+    print(city_name, pm10_by_city[city_name], air_grade)
+    # if air_grade = "나쁨":  ← = 는 담기. 비교는 ==  (스스로 "안 되잖아" 알아챔)
+    if air_grade == "나쁨":
+        # bad_air_cities[city_name]  ← 꺼내는 모양 + 리스트를 안 만듦
+        bad_air_cities.append(city_name)
+print("나쁨 도시:", bad_air_cities)
+# 예측 = 실제: seoul 45 보통 / busan 82 나쁨 / daegu 120 나쁨 / incheon 28 좋음 / 나쁨 도시: ['busan', 'daegu']
+
+# %% 4일차 문제 1: 월별 매출 평균 예측 — 딕셔너리를 함수에 넣기 (한 번에 정답)
+def calculate_average(sales_by_month):        # 딕셔너리 통째로 받음
+    total_sales = 0
+    for month in sales_by_month:
+        total_sales = total_sales + sales_by_month[month]
+    return total_sales / len(sales_by_month)  # for 밖 → 다 더한 뒤 한 번만 (for 안이면 첫 바퀴에 바로 끝)
+
+monthly_sales = {"jan": 120, "feb": 80, "mar": 100}
+average_sales = calculate_average(monthly_sales)   # sales_by_month = monthly_sales
+print(average_sales)                          # 100.0 ← / 결과는 항상 소수점
+for month in monthly_sales:
+    if monthly_sales[month] > average_sales:
+        print(month, "평균 이상")              # jan 평균 이상 (mar 100 > 100.0 은 False)
+print(calculate_average({"apr": 10, "may": 20}))   # 15.0 ← 같은 함수, 다른 데이터
+# 예측 = 실제: 100.0 / jan 평균 이상 / 15.0
+
+# %% 4일차 문제 2: 발주 필요 상품 찾기 함수 — 리스트를 return (2주차 총정리, 꼬인 3곳 단계 질문 후 정답)
+inventory = {"apple": 3, "banana": 12, "milk": 0, "bread": 7}
+
+# 처음 코드: low_items = [] / min_stock = 5 를 함수 밖에, 함수 안에서 low_items.append, return item_name, 부르는 줄 없음
+#   → 함수를 안 불러서 [] / 발주 필요: 0 개
+#   → return item_name = 마지막 바퀴의 키 "bread" 글자 하나 (목록이 아님)
+#   → 리스트가 밖에 있으면 부를 때마다 이어서 쌓임 (5 다음 10 → ['apple', 'milk', 'apple', 'milk', 'bread'])
+def find_low_stock_items(inventory, min_stock):
+    low_stock_items = []                      # 함수 안 첫 줄 → 부를 때마다 새로 시작
+    for item_name in inventory:
+        quantity = inventory[item_name]
+        if quantity < min_stock:
+            low_stock_items.append(item_name)
+    return low_stock_items                    # 결과가 담긴 리스트를, for 밖에서 한 번
+
+low_items = find_low_stock_items(inventory, 5)        # 돌려받은 리스트를 담기
+print(find_low_stock_items(inventory, 5))             # ['apple', 'milk']
+print(find_low_stock_items(inventory, 10))            # ['apple', 'milk', 'bread'] (bread 7 < 10)
+print("발주 필요:", len(low_items), "개")              # 발주 필요: 2 개
+# 기준 10 예측은 안 적음. 처음엔 10 줄을 5 줄 위에 씀 (예시 순서는 5 → 10)
