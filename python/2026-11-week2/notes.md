@@ -10,7 +10,7 @@ tags: [python, week-note]
 ## 이번 주 목표
 - [x] 이름표(키)로 값을 담고 꺼낸다 (딕셔너리)
 - [x] 딕셔너리를 `for`로 돌며 합계·조건 찾기를 한다
-- [ ] 자주 쓰는 계산을 함수로 묶고 이름을 붙인다
+- [x] 자주 쓰는 계산을 함수로 묶고 이름을 붙인다
 
 ## 개념 요약
 - [[딕셔너리]] `{키: 값, 키: 값}` — 번호 대신 **이름표(키)**로 꺼낸다: `member["name"]`
@@ -21,6 +21,9 @@ tags: [python, week-note]
 - `for 키 in 딕셔너리:` — **키**가 하나씩. 값은 `d[키]`로 꺼내고, 자주 쓰면 `score = scores[name]`처럼 한 번 담기
 - `len(딕셔너리)` = 키 개수 → 평균 `합계 / len(d)`. 리스트 패턴(합계·조건·필터링)이 그대로
 - 딕셔너리 두 개를 **같은 키**로: `cart`를 돌며 `prices[item_name]`
+- [[함수]] `def 이름(매개변수):` + 들여쓰기 + `return 값` — 만들기만 하면 실행 안 됨, **불러야** 실행. 만들기가 부르기보다 위
+- `return`은 값을 돌려줌(변수에 담아 계속 사용), `print`는 보여 주기만 → `return` 없는 함수의 결과는 `None`
+- 매개변수 여러 개는 쉼표, 부를 때 **순서대로** 담김. 빠뜨리면 `TypeError: ... missing 1 required positional argument: 'quantity'`
 - 출력: 통째로 `print(d)`하면 글자는 **작은따옴표** `'볼펜'`, 하나만 꺼내면 따옴표 없음 `볼펜`
 
 ## 1일차 (2026-12-03) — 딕셔너리 첫날
@@ -77,3 +80,28 @@ tags: [python, week-note]
 
 ### 다음에 안 보고 다시 짜기
 - [ ] 장바구니 결제 — 가격·수량 딕셔너리 두 개, 이름은 `price`/`item_amount`로
+
+## 3일차 (2026-12-06) — 🆕 함수 `def`
+
+| 문제 | 내 답 | 결과 | 확인하려는 개념 |
+|---|---|---|---|
+| 복습: 문구 주문 결제 (장바구니 다시 짜기) | 안 보고 **한 번에**, 이름 `price`/`item_amount` 정확. `결제금액:` 띄어쓰기만 | ✅ | 딕셔너리 두 개, 배송비 `if`/`else` |
+| 타이핑: `calculate_payment` | 안 보고 **한 번에**, 예측 20500 정답 | ✅ | `def`, 매개변수, `return`, 값만 담고 return 한 번 |
+| 1. 예측: 쿠폰 — `return` vs `print` | 3줄 정답 (`가격 10000` 출력 시점, 중첩 호출 14000), `None`은 `?`로 | ✅ | `return` 없는 함수 = `None` |
+| 2. 등급 함수 + 딕셔너리 `for` | 함수 **한 번에**. `for score in scores` → 키(이름)가 들어가 `TypeError ... 'str' and 'int'` → 질문 후 `student_name`. 옛 `score`가 남아 칸 실행은 에러 없이 틀림 → Restart 후 `NameError` → 수정 | ⚠️→✅ | 딕셔너리 `for` = 키, 이름이 담긴 값을 말하게, 옛 변수 |
+| 3. 상품 금액 함수 (매개변수 두 개) | **한 번에 정답**, 예측도 정답. 함수를 한 바퀴에 2번 부름 → 한 번 담기로 다듬음 | ✅ | 매개변수 두 개, 한 번 구한 값은 담아 쓰기 |
+
+- 질문: "등급 딕셔너리를 만들어야 하나?" → 함수는 **글자 하나만** 돌려주고 출력은 `for` 쪽에서
+- 질문: "키가 안 나오게 하려면?" → 키를 받아서 **키로 값을 꺼내면** 됨 (출력에 이름도 필요)
+- 칸 실행(Interactive)은 실행한 변수를 기억함 → 결과가 이상하면 **Restart** (10월 코랩 `daily_salse`와 같은 현상)
+
+### 문제 의도 — 3일차
+| 문제 | 코드 | 확인하려는 개념 |
+|---|---|---|
+| 타이핑 | `def calculate_payment(total_amount): ... return total_amount + shipping_fee` | 반복해 짜던 결제 계산을 함수로 |
+| 1. 쿠폰 | `apply_coupon`(return) vs `show_price`(print), `apply_coupon(apply_coupon(20000))` | `None`, 출력 시점, 안쪽부터 |
+| 2. 등급 | `get_grade(score)` + `for student_name in scores:` | 함수와 딕셔너리 연결, 키/값 구분 |
+| 3. 상품 금액 | `calculate_item_amount(price, quantity)` | 매개변수 두 개, 순서 |
+
+### 다음에 안 보고 다시 짜기
+- [ ] 등급 함수 + 딕셔너리 `for` (반복 맨 위 `score = scores[student_name]`)

@@ -179,3 +179,93 @@ print("총액:", total_amount)
 print("결제 금액:", payment_amount)
 # egg 1 → apple 4 6000 / bread 2 9000 / egg 1 6000 / 총액: 21000 / 결제 금액: 24000
 # egg 3 → egg 3 18000 / 총액: 33000 / 결제 금액: 33000 (예측 정답. 처음 문장 "30000원이 넘지 않아서"는 "넘어서"의 말실수)
+
+# ===== 3일차 (2026-12-06) =====
+
+# %% 3일차 복습: 문구 주문 결제 — 딕셔너리 두 개 (안 보고 한 번에 정답, 이름도 price/item_amount)
+
+prices = {"pen": 1200, "notebook": 3500, "eraser": 800, "file": 2500}
+cart = {"pen": 5, "notebook": 4, "file": 2}
+total_amount = 0
+for item_name in cart:
+    price = prices[item_name]
+    quantity = cart[item_name]
+    item_amount = price * quantity
+    
+    print(item_name,quantity,item_amount)
+    
+    total_amount = total_amount + item_amount
+if total_amount >= 20000:
+    payment_amount = total_amount
+else:
+    payment_amount = total_amount + 2500
+
+print("총액:",total_amount)
+print("결제 금액:", payment_amount)                # 처음엔 "결제금액:" (예시는 띄어쓰기)
+# 예측 = 실제: pen 5 6000 / notebook 4 14000 / file 2 5000 / 총액: 25000 / 결제 금액: 25000 (20000 이상 → 배송비 0)
+
+# %% 3일차 타이핑: 함수 def — 만들기·부르기·return (안 보고 한 번에 정답)
+def calculate_payment(total_amount):          # ① 만들기 — 이것만으로는 아무 일도 안 일어남
+    if total_amount >= 20000:
+        shipping_fee = 0                      # 블록 안에서는 값만
+    else:
+        shipping_fee = 2500
+    return total_amount + shipping_fee        # ③ 결과를 부른 곳으로 돌려줌
+
+print(calculate_payment(25000))               # ② 부르기 → total_amount에 25000 → 25000
+print(calculate_payment(12000))               # 14500
+payment_amount = calculate_payment(18000)     # 돌려받은 값을 변수에 담기
+print("결제 금액:", payment_amount)            # 결제 금액: 20500 (예측 정답)
+
+# %% 3일차 문제 1: 쿠폰 예측 — return vs print (3줄 정답, None만 ?로 남김)
+def apply_coupon(price):
+    return price - 3000                       # 값을 돌려줌 (화면엔 안 나옴)
+
+def show_price(price):
+    print("가격", price)                       # 보여 주기만, return 없음
+
+coupon_price = apply_coupon(10000)
+shown_price = show_price(10000)               # 가격 10000 ← 함수가 "불릴 때" print 실행
+print(coupon_price)                           # 7000
+print(shown_price)                            # None ← 예측 ?. return 없는 함수는 None을 돌려줌
+print(apply_coupon(apply_coupon(20000)))      # 14000 ← 안쪽부터 17000 → 14000
+# shown_price + 1000 → TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'
+#   'NoneType'이 보이면 return 빠뜨린 함수의 결과를 썼는지 의심
+
+# %% 3일차 문제 2: 등급 함수 — 함수 + 딕셔너리 for (함수는 한 번에, for는 질문 후)
+def get_grade(score):
+    if score >= 80:
+        grade = "우수"                         # 블록 안에서는 글자만 담고
+    elif score >= 60:
+        grade = "보통"
+    else:
+        grade = "재시험"
+    return grade                              # return은 밖에서 한 번
+
+scores = {"minsu": 78, "jiyoung": 92, "hajun": 55}
+# for score in scores:  ← 딕셔너리를 돌면 "키"(이름)가 나옴 → get_grade("minsu")
+#   → TypeError: '>=' not supported between instances of 'str' and 'int'
+for student_name in scores:                   # 이름이 담긴 값을 말하게
+    # print(score, ...)  ← 칸 실행에선 옛 score("hajun")가 남아 "hajun 78 보통"처럼 에러 없이 틀림
+    #   Restart 후 NameError: name 'score' is not defined → 결과가 이상하면 Restart
+    print(student_name, scores[student_name], get_grade(scores[student_name]))
+# minsu 78 보통 / jiyoung 92 우수 / hajun 55 재시험
+
+# %% 3일차 문제 3: 상품 금액 함수 — 매개변수 두 개 (한 번에 정답, 두 번 부르기만 다듬기)
+def calculate_item_amount(price, quantity):   # 매개변수 두 개 = 쉼표, 부를 때 넣는 순서대로 담김
+    return price * quantity
+
+prices = {"pen": 1200, "notebook": 3500, "file": 2500}
+cart = {"pen": 3, "notebook": 2, "file": 4}
+total_amount = 0
+
+for item_name in cart:
+    # 처음: print 안에서 한 번 + item_amount에 담으며 또 한 번 = 같은 계산 2번
+    #   → 계산식을 고칠 때 한 곳만 고치면 출력과 총액이 달라짐. 한 번 구해서 담고 다시 쓰기
+    item_amount = calculate_item_amount(prices[item_name], cart[item_name])
+    print(item_name, cart[item_name], item_amount)
+    total_amount = total_amount + item_amount
+print("총액:", total_amount)
+# 예측 = 실제: pen 3 3600 / notebook 2 7000 / file 4 10000 / 총액: 20600
+# calculate_item_amount(1200) → TypeError: calculate_item_amount() missing 1 required positional argument: 'quantity'
+#   (보너스, 예측 안 적음) 매개변수 두 개면 부를 때도 두 개. 에러가 빠진 이름까지 알려 줌
